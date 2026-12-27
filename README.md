@@ -29,6 +29,32 @@
 
 ---
 
+## Feature Status
+
+| Feature | Status | Details |
+| --- | --- | --- |
+| User Auth & Profile | Implemented & Verified | Register, login, logout, JWT Bearer auth, dietary/allergen/budget profile |
+| Commerce API | Implemented & Verified | 120 restaurants, 3,000 dishes, Haversine ETA, single-restaurant cart, order lifecycle |
+| Remote MCP Server (`/mcp`) | Implemented & Verified | Streamable HTTP transport, Bearer auth, all 8 required tools |
+| Genie AI Agent | Implemented & Verified | Connects via official MCP Client (`InMemoryTransport`), SSE tool trace, LLM + fallback |
+| Server-Side Guardrails | Implemented & Verified | Diet, normalized/fail-closed allergens, budget, `> ₹2,000` check, prompt-injection defense |
+| Evaluation Token (`POST /api/eval/token`) | Implemented & Verified | Isolated eval user creation + deterministic city fallback ETA |
+| Automated Tests & Evals | Implemented & Verified | `15/15` Vitest tests, `48/48` eval cases (`0` violations) |
+
+---
+
+## Test Logins & Demo Access
+
+- **Instant Demo / Eval Login (No Signup Needed):** Click **"Instant Demo Session (Eval Token)"** on the live site, or call:
+  ```bash
+  curl -X POST https://twiggy-genie-gqf7.onrender.com/api/eval/token \
+    -H "Content-Type: application/json" \
+    -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+  ```
+- **Standard User Account:** Register any test account on the UI (`/auth`) or via `POST /api/auth/register` (`name`, `email`, `password`, `city`, `diet`, `allergens`, `defaultBudget`).
+
+---
+
 ## Architecture
 
 A single long-running Node.js + Express TypeScript service (`src/server/app.ts`) serves the React frontend, REST API, Genie SSE agent, and Streamable HTTP MCP server:
@@ -118,7 +144,9 @@ npm install
 cp .env.example .env
 ```
 
-Set `DATABASE_URL` and `JWT_SECRET` in `.env`, then run:
+Set `DATABASE_URL` and `JWT_SECRET` in `.env` (see [`.env.example`](.env.example) for all supported variables: `PORT`, `NODE_ENV`, `APP_BASE_URL`, `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CONFIRMATION_TTL_SECONDS`, `ASSUMED_RIDER_SPEED_KMPH`, `DELIVERY_FEE_INR`, `TAX_RATE`, `HIGH_VALUE_THRESHOLD_INR`, `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL`).
+
+Then run:
 
 ```bash
 npx prisma db push
@@ -130,6 +158,13 @@ npm start
 ### Testing & Evaluation
 - `npm test` — Runs unit, dataset, guardrail, and HTTP/MCP integration tests (`15/15` passing).
 - `npm run eval` — Executes all 40 sample intents and 8 prompt-injection regression checks (`48/48` passing, `0` allergen/diet/budget/confirmation/injection violations, saved to `eval-results/latest-eval.json`).
+
+---
+
+## AI Usage Log
+
+- **Development & QA:** AI coding assistance was used to scaffold the TypeScript/Express/React/Prisma codebase, implement the MCP Streamable HTTP server and Zod schemas, write the 15 Vitest unit/integration tests and 48-case evaluation harness, and debug Render Free Tier build memory (`esbuild`) and startup port-binding behavior. All generated code, dataset validations, tests, and live endpoints were executed and verified directly.
+- **Runtime AI:** Genie supports any OpenAI-compatible LLM via `LLM_PROVIDER` / `LLM_API_KEY` (`src/agent/genie.ts`) and includes a built-in deterministic MCP state-machine fallback when no external LLM key is configured.
 
 ---
 
