@@ -3,8 +3,8 @@ services:
     name: twiggy-genie
     runtime: node
     plan: free
-    buildCommand: npm install && cd client && npm install && npm run build && cd .. && npx prisma generate
-    startCommand: npx prisma db push && npm run seed && npm start
+    buildCommand: npm install && npm run build
+    startCommand: npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV

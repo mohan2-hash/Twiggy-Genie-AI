@@ -30,7 +30,16 @@ interface RawDish {
   rating: number;
 }
 
-export async function seedCompetitionDataset(datasetDir?: string) {
+export async function seedCompetitionDataset(datasetDir?: string, force = false) {
+  if (!force) {
+    const [existingR, existingD] = await Promise.all([
+      prisma.restaurant.count(),
+      prisma.dish.count(),
+    ]);
+    if (existingR === 120 && existingD === 3000) {
+      return { restaurantsSeeded: 120, dishesSeeded: 3000, skipped: true };
+    }
+  }
   const dir = datasetDir ?? path.resolve(process.cwd(), "data", "competition");
   const restaurantsRaw: RawRestaurant[] = JSON.parse(
     fs.readFileSync(path.join(dir, "restaurants.json"), "utf8")
